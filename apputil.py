@@ -6,10 +6,43 @@ import matplotlib.pyplot as plt
 
 
 def update_board(current_board):
-    # your code here ...
-    updated_board = current_board
+    '''
+    Update the game board using the first rule of Conway's Game of Life:
+    Any live cell with two or three live neighbours survives.
+    
+    Parameters
+    ----------
+    current_board : numpy.ndarray
+        A binary array representing the current state of the game board. 
+        1 represents a "living" cell and 0 represents a "dead" cell.
+        
+    Returns
+    -------
+    numpy.ndarray
+        A binary array representing the updated state of the game board
+        after applying the survival rule.
+    '''
+    
+    board = np.asarray(current_board, dtype=int)
+    if board.ndim != 2:
+        raise ValueError("current_board must be a 2D array")
 
-    return updated_board
+    # sum of the all neighboring cells
+    neighbors = (
+        np.roll(np.roll(board, 1, axis=0), 1, axis=1)
+        + np.roll(np.roll(board, 1, axis=0), 0, axis=1)
+        + np.roll(np.roll(board, 1, axis=0), -1, axis=1)
+        + np.roll(np.roll(board, 0, axis=0), 1, axis=1)
+        + np.roll(np.roll(board, 0, axis=0), -1, axis=1)
+        + np.roll(np.roll(board, -1, axis=0), 1, axis=1)
+        + np.roll(np.roll(board, -1, axis=0), 0, axis=1)
+        + np.roll(np.roll(board, -1, axis=0), -1, axis=1)
+    )
+
+    live = board == 1
+    stay_alive = live & ((neighbors == 2) | (neighbors == 3))
+
+    return stay_alive.astype(int)
 
 
 def show_game(game_board, n_steps=10, pause=0.5):
